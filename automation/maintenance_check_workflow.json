@@ -1,0 +1,60 @@
+{
+  "name": "Minolka - 定期メンテナンス通知",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "毎時トリガー",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ],
+      "notes": "通知時刻のユーザー設定（user_profiles.notification_time）に対応するため「毎時0分」に起動する。実際に通知していい時刻かどうかはPython側（app.agents.maintenance._should_notify_now()）が判定するため、このトリガー自体は単なる1時間おきの起動係。ワークフロー側にはビジネスロジックを持たせない設計。"
+    },
+    {
+      "parameters": {
+        "command": "cd /d \"<path-to-project>/backend\" && \"<path-to-project>/backend/.venv/Scripts/python.exe\" -m app.agents.maintenance"
+      },
+      "id": "execute-command-1",
+      "name": "メンテナンスチェック実行",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "notes": "app/agents/maintenance.py の run_maintenance_check_and_notify(user_id) を実行する。先頭でその時刻がuser_profiles.notification_time（未設定なら8時）と一致するか判定し、一致しない場合はSupabaseへのタスク取得すら行わずに即戻る（実行回数は増えるが、実質的なコスト増はない）。一致してneeds_notification=Trueの場合のみ、Discord Webhookへの送信まで完結する（n8n側でDiscordノードを別途繋ぐ必要はない）。<path-to-project>と.venvのパスは各自の環境に合わせて書き換えること。"
+    }
+  ],
+  "connections": {
+    "毎時トリガー": {
+      "main": [
+        [
+          {
+            "node": "メンテナンスチェック実行",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "note": "n8nのバージョンによってExecute Commandノードのパラメータ名が異なる場合があります。インポート後、ノードを開いてcommand欄のパスを実際の環境に合わせて書き換えてください。"
+  }
+}

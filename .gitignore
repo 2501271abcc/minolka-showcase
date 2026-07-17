@@ -1,0 +1,27 @@
+# --- Secrets ---
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.local.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# --- Node / Expo (mobile/) ---
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- OS ---
+.DS_Store
+Thumbs.db
